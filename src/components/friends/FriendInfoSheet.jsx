@@ -48,7 +48,7 @@ function DetailRow({ icon: Icon, label, value }) {
   );
 }
 
-export default function FriendInfoSheet({ friend, userPos, onClose, onNavigate }) {
+export default function FriendInfoSheet({ friend, userPos, onClose, onNavigate, title = 'Friend' }) {
   const navigate = useNavigate();
   const open = !!friend;
   const status = friend ? computeStatus(friend) : 'inactive';
@@ -58,7 +58,7 @@ export default function FriendInfoSheet({ friend, userPos, onClose, onNavigate }
   const distLabel = distance == null ? '—' : distance < 1 ? `${Math.round(distance * 1000)} m` : `${distance.toFixed(1)} km`;
 
   return (
-    <BottomSheet open={open} onClose={onClose} title="Friend">
+    <BottomSheet open={open} onClose={onClose} title={title}>
       {friend && (
         <div className="space-y-4">
           <div className="flex items-center gap-3">

@@ -191,6 +191,19 @@ export default function Home() {
     refetchInterval: 10000,
   });
 
+  // Admins see every rider that has a shared position. The lookup runs through an
+  // admin-only function so rider locations are never exposed to ordinary accounts.
+  const { data: adminRiders = [] } = useQuery({
+    queryKey: ['admin-riders', me?.id],
+    queryFn: async () => {
+      const res = await base44.functions.invoke('get-all-riders-secure', {});
+      return res.data?.riders || [];
+    },
+    enabled: me?.role === 'admin' && deferMapData,
+    staleTime: 10 * 1000,
+    refetchInterval: 15000,
+  });
+
   const { data: activeGroupRide } = useQuery({
     queryKey: ['active-group-ride', me?.id],
     queryFn: async () => {
@@ -398,7 +411,32 @@ export default function Home() {
   ), [services, overlays]);
   const showFuel = overlays.fuel || activeCat === 'fuel';
   const fuelToShow = useMemo(() => (showFuel ? fuelStations : []), [showFuel, fuelStations]);
-  const friendsToShow = useMemo(() => (overlays.friends ? friends : []), [friends, overlays]);
+  const adminRiderMarkers = useMemo(() => {
+    if (me?.role !== 'admin') return [];
+    const seen = new Set(friends.map((f) => f.user_id));
+    return adminRiders
+      .filter((r) => r.user_id !== me?.id && !seen.has(r.user_id))
+      .map((r) => ({
+        id: r.user_id,
+        user_id: r.user_id,
+        name: r.name,
+        lat: r.lat,
+        lng: r.lng,
+        speed_kmh: r.speed_kmh,
+        heading: r.heading,
+        battery_level: r.battery_level,
+        last_updated: r.last_updated,
+        phone: r.phone,
+        avatar_url: r.avatar_url,
+        is_favorite: false,
+        is_online: r.is_online,
+        is_admin_rider: true,
+      }));
+  }, [adminRiders, friends, me?.id, me?.role]);
+  const friendsToShow = useMemo(
+    () => (overlays.friends ? (me?.role === 'admin' ? [...friends, ...adminRiderMarkers] : friends) : []),
+    [friends, adminRiderMarkers, overlays, me?.role]
+  );
   const eventsToShow = useMemo(() => (overlays.events ? (Array.isArray(eventData) ? eventData : []).filter((e) => e.lat != null && e.lng != null) : []), [eventData, overlays]);
   const activeLabel = MAP_CATEGORIES.find((c) => c.key === activeCat)?.label || activeCat;
 
@@ -824,6 +862,7 @@ export default function Home() {
         }} />
 
       <FriendInfoSheet friend={selectedFriend} userPos={session.userPos}
+      title={selectedFriend?.is_admin_rider ? 'Rider' : 'Friend'}
       onClose={() => setSelectedFriend(null)}
       onNavigate={(f) => {
         setSelectedFriend(null);
