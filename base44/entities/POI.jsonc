@@ -16,6 +16,16 @@
         "emergency",
         "rest_stop",
         "scenic"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "pink",
+        "purple",
+        "green",
+        "red",
+        "gray",
+        "green"
       ]
     },
     "lat": {
@@ -30,7 +40,25 @@
     "phone": {
       "type": "string"
     },
+    "website": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "operator": {
+      "type": "string"
+    },
+    "opening_hours": {
+      "type": "string"
+    },
     "address": {
+      "type": "string"
+    },
+    "town": {
+      "type": "string"
+    },
+    "province": {
       "type": "string"
     },
     "rating": {
@@ -42,6 +70,20 @@
     "is_open_24h": {
       "type": "boolean",
       "default": false
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the record came from, e.g. openstreetmap."
+    },
+    "source_id": {
+      "type": "string",
+      "description": "Stable id at the source, e.g. node/12345. Used to avoid importing duplicates."
+    },
+    "source_url": {
+      "type": "string"
+    },
+    "source_updated_at": {
+      "type": "string"
     }
   },
   "required": [
