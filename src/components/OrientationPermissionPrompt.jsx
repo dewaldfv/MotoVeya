@@ -70,26 +70,6 @@ export default function OrientationPermissionPrompt() {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Persistent re-enable button when permission was denied. */}
-      <AnimatePresence>
-        {state === 'denied' && (
-          <motion.button
-            type="button"
-            onClick={handleAllow}
-            disabled={busy}
-            className="fixed z-[90] flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-lg"
-            style={{ bottom: 'calc(6.5rem + env(safe-area-inset-bottom))', right: 'calc(1rem + env(safe-area-inset-right))' }}
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.8, opacity: 0 }}
-            aria-label="Enable rotation"
-          >
-            {busy ? <RotateCw className="h-4 w-4 animate-spin" /> : <RotateCw className="h-4 w-4" />}
-            Enable rotation
-          </motion.button>
-        )}
-      </AnimatePresence>
     </>
   );
 }
