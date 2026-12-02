@@ -14,7 +14,9 @@ import {
   openBackgroundLocationSettings,
   isIgnoringBatteryOptimizations,
   requestBatteryOptimizationExemption,
+  onNativeResume,
 } from '@/lib/nativeTracking';
+import PermissionActionCard from '@/components/tracking/PermissionActionCard';
 import { toast } from 'sonner';
 
 const PERMISSION_STEPS = [
@@ -36,18 +38,14 @@ export default function BackgroundTracking() {
 
   useEffect(() => {
     if (platform !== 'android') return;
+    // Android settings screens are separate activities: the native shell signals
+    // onResume so the real permission state is re-read when the rider comes back.
     const refresh = () => {
       setBgLocationGranted(isBackgroundLocationGranted());
       setBatteryExempt(isIgnoringBatteryOptimizations());
     };
     refresh();
-    const onFocus = refresh;
-    window.addEventListener('focus', onFocus);
-    document.addEventListener('visibilitychange', onFocus);
-    return () => {
-      window.removeEventListener('focus', onFocus);
-      document.removeEventListener('visibilitychange', onFocus);
-    };
+    return onNativeResume(refresh);
   }, [platform]);
 
   const load = async () => {
@@ -70,7 +68,10 @@ export default function BackgroundTracking() {
 
   const primaryDevice = devices[0];
   const token = getStoredDeviceToken();
-  const trackingOn = primaryDevice?.tracking_enabled !== false;
+  // Revoking clears the local device token, so a device record without one can no
+  // longer authenticate: treat it as unregistered so enabling registers cleanly.
+  const hasActiveDevice = !!primaryDevice && !!token;
+  const trackingOn = hasActiveDevice && primaryDevice?.tracking_enabled !== false;
 
   const handleEnable = async () => {
     setRegistering(true);
@@ -104,19 +105,25 @@ export default function BackgroundTracking() {
       if (enabled) {
         const result = await startNativeLocationTracking();
         if (!result.started) throw new Error(result.permissionDenied ? 'Location permission denied' : 'Native tracking could not start');
+        setBgLocationGranted(isBackgroundLocationGranted());
+        setBatteryExempt(isIgnoringBatteryOptimizations());
       } else {
+        // Pause only stops the native service. Revoking here would discard the
+        // device token, so resuming would register a duplicate device.
         stopNativeLocationTracking();
-        // Stop the native service and revoke server acceptance before clearing local credentials.
-        await revokeNativeTracking();
       }
-      toast.success(`Always-on tracking ${enabled ? 'enabled' : 'disabled'}`);
+      toast.success(`Always-on tracking ${enabled ? 'enabled' : 'paused'}`);
       await load();
     } catch (e) {
       if (enabled) {
         try { await setTrackingEnabled(primaryDevice.id, false); } catch {}
       }
       console.error(e);
-      toast.error('Could not update tracking');
+      toast.error(enabled
+        ? (e?.message === 'Location permission denied'
+          ? 'Location permission is required — allow it, then try again'
+          : 'Tracking could not start — check location permission')
+        : 'Could not pause tracking');
     }
   };
 
@@ -136,11 +143,27 @@ export default function BackgroundTracking() {
   };
 
   const handleBackgroundPermission = () => {
-    openBackgroundLocationSettings();
+    if (platform !== 'android') {
+      toast.error('Location settings can only be opened from the MotoVeya Android app');
+      return;
+    }
+    if (!openBackgroundLocationSettings()) {
+      toast.error('Open Android Settings → Apps → MotoVeya → Permissions → Location');
+      return;
+    }
+    toast.info('Choose "Allow all the time", then return to MotoVeya');
   };
 
   const handleBatteryExemption = () => {
-    requestBatteryOptimizationExemption();
+    if (platform !== 'android') {
+      toast.error('Battery settings can only be opened from the MotoVeya Android app');
+      return;
+    }
+    if (!requestBatteryOptimizationExemption()) {
+      toast.error('Battery settings could not open — allow MotoVeya manually in Android Settings');
+      return;
+    }
+    toast.info('Approve the Android prompt, then return to MotoVeya');
   };
 
   return (
@@ -182,16 +205,16 @@ export default function BackgroundTracking() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-bold">This device</p>
-              <p className="text-xs capitalize text-muted-foreground">{platform} · {primaryDevice ? 'Registered' : 'Not registered'}</p>
+              <p className="text-xs capitalize text-muted-foreground">{platform} · {hasActiveDevice ? 'Registered' : 'Not registered'}</p>
             </div>
-            {primaryDevice ? (
+            {hasActiveDevice ? (
               <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${trackingOn ? 'bg-green-600 text-white' : 'bg-secondary text-muted-foreground'}`}>
                 {trackingOn ? <Check size={13} /> : <Power size={13} />} {trackingOn ? 'Active' : 'Paused'}
               </span>
             ) : null}
           </div>
 
-          {primaryDevice && (
+          {hasActiveDevice && (
             <div className="mt-3 flex items-center justify-between rounded-xl bg-secondary/60 px-3 py-2.5">
               <div>
                 <p className="text-sm font-medium">Always-on tracking</p>
@@ -206,13 +229,13 @@ export default function BackgroundTracking() {
             </div>
           )}
 
-          {primaryDevice?.last_location_at && (
+          {hasActiveDevice && primaryDevice?.last_location_at && (
             <p className="mt-3 text-[11px] text-muted-foreground">
               Last background fix: {new Date(primaryDevice.last_location_at).toLocaleString('en-ZA')}
             </p>
           )}
 
-          {primaryDevice ? (
+          {hasActiveDevice ? (
             <button
               onClick={handleRevoke}
               disabled={revoking}
@@ -230,37 +253,21 @@ export default function BackgroundTracking() {
         </div>
 
         {platform === 'android' && primaryDevice && trackingOn && !bgLocationGranted && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-500" />
-            <div>
-              <p className="text-sm font-bold text-amber-600 dark:text-amber-400">Background location not granted</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Tracking may stop when the screen locks. Open Android Settings &rarr; Permissions &rarr; Location &rarr; MotoVeya, and select <strong>Allow all the time</strong>.
-              </p>
-              <button
-                onClick={handleBackgroundPermission}
-                className="mt-2 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-black active:scale-[0.99]">
-                Open location settings
-              </button>
-            </div>
-          </div>
+          <PermissionActionCard
+            title="Background location not granted"
+            actionLabel="Open location settings"
+            onAction={handleBackgroundPermission}>
+            Tracking may stop when the screen locks. In Android Settings, choose Permissions &rarr; Location &rarr; <strong>Allow all the time</strong>.
+          </PermissionActionCard>
         )}
 
         {platform === 'android' && primaryDevice && trackingOn && !batteryExempt && (
-          <div className="flex items-start gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-            <AlertTriangle size={20} className="mt-0.5 shrink-0 text-amber-500" />
-            <div>
-              <p className="text-sm font-bold text-amber-600 dark:text-amber-400">Battery optimisation is on</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Android can shut the tracking service down while the phone is locked. Allow MotoVeya to run without battery restrictions.
-              </p>
-              <button
-                onClick={handleBatteryExemption}
-                className="mt-2 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-black active:scale-[0.99]">
-                Allow background activity
-              </button>
-            </div>
-          </div>
+          <PermissionActionCard
+            title="Battery optimisation is on"
+            actionLabel="Allow background activity"
+            onAction={handleBatteryExemption}>
+            Android can shut the tracking service down while the phone is locked. Allow MotoVeya to run without battery restrictions.
+          </PermissionActionCard>
         )}
 
         {token && primaryDevice && (

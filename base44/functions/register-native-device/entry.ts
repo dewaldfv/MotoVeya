@@ -39,6 +39,22 @@ Deno.serve(async (req) => {
       device = await base44.asServiceRole.entities.NativeDevice.create(payload);
     }
 
+    // A revoked device loses its token and re-registers with a new one. Drop the
+    // user's disabled records for the same platform so re-enabling does not pile
+    // up duplicate devices for the same phone.
+    try {
+      const stale = await base44.asServiceRole.entities.NativeDevice.filter(
+        { user_id: user.id, platform, tracking_enabled: false }, '-created_date', 20
+      );
+      for (const old of (stale || [])) {
+        if (old.id !== device.id) {
+          await base44.asServiceRole.entities.NativeDevice.delete(old.id);
+        }
+      }
+    } catch (e) {
+      console.error('register-native-device stale cleanup:', e.message);
+    }
+
     return Response.json({ registered: true, device_id: device.id });
   } catch (error) {
     console.error('register-native-device:', error);

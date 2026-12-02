@@ -64,6 +64,15 @@ class MotoVeyaWebViewActivity : Activity() {
         if (hasFocus) hideSystemBars()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (!::webView.isInitialized) return
+        // The rider may have just changed location or battery settings in a
+        // separate Android activity. Signal the web app so it re-reads the real
+        // permission state instead of trusting the settings intent result.
+        webView.evaluateJavascript("window.dispatchEvent(new Event('motoveya:resume'));", null)
+    }
+
     private fun hideSystemBars() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())

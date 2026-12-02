@@ -224,10 +224,31 @@ export async function startNativeLocationTracking() {
 }
 
 // Android 11+ never shows a runtime dialog for "Allow all the time". The bridge
-// opens the app's permission settings instead; the status is re-read on focus.
+// opens the app's permission settings instead. Returns true when the permission
+// is already held or the settings screen was shown — never treat it as proof the
+// rider granted anything. Re-read isBackgroundLocationGranted() on resume.
 export function openBackgroundLocationSettings() {
   const bridge = getNativeBridge();
   try { return !!bridge?.requestBackgroundLocationPermission?.(); } catch { return false; }
+}
+
+// Android settings screens (location, battery) are separate activities, so the
+// WebView is paused and cannot see the result. The native shell dispatches
+// `motoveya:resume` from Activity.onResume; browsers fall back to focus and
+// visibility events. Use this to re-read permission state after the rider returns.
+export function onNativeResume(callback) {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => callback();
+  window.addEventListener('motoveya:resume', handler);
+  window.addEventListener('focus', handler);
+  window.addEventListener('pageshow', handler);
+  document.addEventListener('visibilitychange', handler);
+  return () => {
+    window.removeEventListener('motoveya:resume', handler);
+    window.removeEventListener('focus', handler);
+    window.removeEventListener('pageshow', handler);
+    document.removeEventListener('visibilitychange', handler);
+  };
 }
 
 export function isIgnoringBatteryOptimizations() {
@@ -235,6 +256,9 @@ export function isIgnoringBatteryOptimizations() {
   try { return bridge?.isIgnoringBatteryOptimizations ? !!bridge.isIgnoringBatteryOptimizations() : true; } catch { return true; }
 }
 
+// Returns true when the app is already exempt or the Android prompt was shown.
+// The rider still has to approve it; re-read isIgnoringBatteryOptimizations()
+// on resume rather than assuming the exemption was granted.
 export function requestBatteryOptimizationExemption() {
   const bridge = getNativeBridge();
   try { return !!bridge?.requestBatteryOptimizationExemption?.(); } catch { return false; }

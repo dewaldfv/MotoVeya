@@ -89,6 +89,10 @@ class MotoVeyaNativeBridge(
      * Background location ("Allow all the time") is what stops manufacturer ROMs
      * (Samsung, Xiaomi, Huawei) killing the service. Android 11+ never shows a
      * runtime dialog for it, so the rider is sent to the app's settings screen.
+     *
+     * Returns true when the permission is already held or the request screen was
+     * shown. It is NOT proof the rider granted it: the web layer re-reads
+     * isBackgroundLocationGranted() when the activity resumes.
      */
     @JavascriptInterface
     fun requestBackgroundLocationPermission(): Boolean {
@@ -102,14 +106,14 @@ class MotoVeyaNativeBridge(
                 } catch (_: Exception) {
                 }
             }
-            return false
+            return true
         }
         ActivityCompat.requestPermissions(
             activity,
             arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
             BACKGROUND_LOCATION_REQUEST
         )
-        return false
+        return true
     }
 
     @JavascriptInterface
@@ -123,18 +127,30 @@ class MotoVeyaNativeBridge(
         return power.isIgnoringBatteryOptimizations(activity.packageName)
     }
 
+    /**
+     * Returns true when the app is already exempt or the Android prompt was
+     * shown. The rider still has to approve it, so the web layer re-reads
+     * isIgnoringBatteryOptimizations() when the activity resumes.
+     */
     @JavascriptInterface
     fun requestBatteryOptimizationExemption(): Boolean {
         val power = activity.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
         if (power.isIgnoringBatteryOptimizations(activity.packageName)) return true
-        return try {
-            activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                data = android.net.Uri.parse("package:${activity.packageName}")
-            })
-            true
-        } catch (_: Exception) {
-            false
+        // @JavascriptInterface runs on the JavaBridge thread; activities must be
+        // started from the UI thread or the intent is dropped.
+        activity.runOnUiThread {
+            try {
+                activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = android.net.Uri.parse("package:${activity.packageName}")
+                })
+            } catch (_: Exception) {
+                try {
+                    activity.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                } catch (_: Exception) {
+                }
+            }
         }
+        return true
     }
 
     fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
