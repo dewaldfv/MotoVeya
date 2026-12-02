@@ -95,7 +95,7 @@ export default function SavedPlaceDialog({ position, user, onClose, onSaved, edi
           <div className="flex items-center justify-between p-5 pb-2">
             <div><h2 className="text-lg font-bold flex items-center gap-2"><MapPin className="text-primary" size={20}/> {isEdit ? 'Edit Saved Place' : 'Save this Place'}</h2>
             <p className="text-xs text-muted-foreground mt-1">{(isEdit ? editPlace.lat : position.lat).toFixed(5)}, {(isEdit ? editPlace.lng : position.lng).toFixed(5)}</p></div>
-            <Button variant="ghost" size="icon" onClick={onClose}><X size={20}/></Button>
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close"><X size={20}/></Button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-5">
           <Input value={name} onChange={e=>setName(e.target.value)} placeholder="Place name (e.g. Clubhouse)" autoFocus />

@@ -96,7 +96,7 @@ export default function ServiceDetailSheet({ service, userPos, isFavorite, onFav
               </Button>
             )}
             {onFavorite && (
-              <Button size="lg" variant="outline" className="min-h-[56px] px-4" onClick={() => onFavorite(service)}>
+              <Button size="lg" variant="outline" className="min-h-[56px] px-4" onClick={() => onFavorite(service)} aria-label={isFavorite ? 'Remove from favourites' : 'Save to favourites'} aria-pressed={!!isFavorite}>
                 <Heart size={18} className={isFavorite ? 'fill-primary text-primary' : ''} />
               </Button>
             )}

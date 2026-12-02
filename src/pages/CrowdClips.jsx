@@ -11,6 +11,7 @@ import {
   Camera, Clapperboard, Heart, MessageCircle, MapPin, Plus, Send, Upload, Video, X, LocateFixed, Share2, Bookmark, Volume2, VolumeX
 } from 'lucide-react';
 import { toast } from 'sonner';
+import TrimSlider from '@/components/TrimSlider';
 
 const PAGE_SIZE = 50;
 
@@ -632,7 +633,7 @@ export default function CrowdClips() {
                   </div>
                 )}
                 {mediaType === 'photo' && mediaFiles.length > 1 && <div className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-semibold text-white">{mediaFiles.length} photos • swipe</div>}
-                <button type="button" onClick={() => { mediaPreviews.forEach((url) => URL.revokeObjectURL(url)); setMediaFile(null); setMediaFiles([]); setMediaPreview(''); setMediaPreviews([]); setVideoNeedsTrim(false); }} className="absolute right-2 top-2 rounded-full bg-black/70 p-2 text-white"><X size={17} /></button>
+                <button type="button" onClick={() => { mediaPreviews.forEach((url) => URL.revokeObjectURL(url)); setMediaFile(null); setMediaFiles([]); setMediaPreview(''); setMediaPreviews([]); setVideoNeedsTrim(false); }} aria-label="Remove selected media" className="absolute right-2 top-2 rounded-full bg-black/70 p-2 text-white"><X size={17} /></button>
               </div>
               {mediaType === 'video' && videoDuration > 0 && (
                 <div className="mt-3 space-y-3 rounded-2xl border border-border bg-muted/40 p-3">
@@ -641,7 +642,7 @@ export default function CrowdClips() {
                     <span className="rounded-full bg-background px-2.5 py-1 text-xs font-semibold">{Math.round(videoTrimEnd - videoTrimStart)}s</span>
                   </div>
                   {videoDuration > 30 ? (
-                    <><p className="text-xs text-amber-600">Your video is {Math.round(videoDuration)} seconds. Drag the slider to select the section you want to share.</p><input type="range" min="0" max={Math.max(0, videoDuration - 30)} step="0.1" value={videoTrimStart} onChange={(e) => { const start = Number(e.target.value); setVideoTrimStart(start); setVideoTrimEnd(Math.min(videoDuration, start + 30)); }} className="w-full" /><div className="flex justify-between text-[11px] text-muted-foreground"><span>Start {videoTrimStart.toFixed(1)}s</span><span>End {videoTrimEnd.toFixed(1)}s</span></div></>
+                    <><p className="text-xs text-amber-600">Your video is {Math.round(videoDuration)} seconds. Drag the slider to select the section you want to share.</p><TrimSlider min={0} max={Math.max(0, videoDuration - 30)} step={0.1} value={videoTrimStart} onChange={(start) => { setVideoTrimStart(start); setVideoTrimEnd(Math.min(videoDuration, start + 30)); }} ariaLabel="Video trim start" /><div className="flex justify-between text-[11px] text-muted-foreground"><span>Start {videoTrimStart.toFixed(1)}s</span><span>End {videoTrimEnd.toFixed(1)}s</span></div></>
                   ) : <p className="text-xs text-muted-foreground">This video is within the 30-second limit.</p>}
                 </div>
               )}
@@ -665,7 +666,7 @@ export default function CrowdClips() {
               <label htmlFor="crowd-location" className="mb-1.5 block text-sm font-medium">Add Location</label>
               <div className="flex gap-2">
                 <Input id="crowd-location" value={locationName} onChange={(e) => setLocationName(e.target.value)} placeholder="e.g. Clarens, Golden Gate" className="min-w-0" />
-                <Button type="button" variant="secondary" size="icon" onClick={useCurrentLocation} title="Use current location"><LocateFixed size={18} /></Button>
+                <Button type="button" variant="secondary" size="icon" onClick={useCurrentLocation} title="Use current location" aria-label="Use current location"><LocateFixed size={18} /></Button>
               </div>
               <p className="mt-1.5 text-xs text-muted-foreground">The location is saved with your post so it can be connected to navigation later.</p>
             </div>
@@ -695,7 +696,7 @@ export default function CrowdClips() {
           </div>
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (commentText.trim()) commentMutation.mutate({ clipId: commentClip.id, text: commentText }); }}>
             <Input value={commentText} onChange={(e) => setCommentText(e.target.value)} placeholder="Add a comment…" />
-            <Button type="submit" size="icon" disabled={!commentText.trim() || commentMutation.isPending}><Send size={17} /></Button>
+            <Button type="submit" size="icon" disabled={!commentText.trim() || commentMutation.isPending} aria-label="Send comment"><Send size={17} /></Button>
           </form>
         </DialogContent>
       </Dialog>

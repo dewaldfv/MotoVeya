@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import GeofencePreview from '@/components/GeofencePreview';
+import SelectSheet from '@/components/SelectSheet';
+import CheckboxGroupSheet from '@/components/CheckboxGroupSheet';
 import { toast } from 'sonner';
 
 const RADII=[5,10,25,50,75,100];
@@ -74,8 +76,6 @@ export default function SavedPlaces() {
     }catch(e){toast.error(e.message||'Could not update place');}finally{setBusy(false);}
   };
 
-  const toggleGroup=(id)=>setForm(f=>({...f,group_ids:(f.group_ids||[]).includes(id)?f.group_ids.filter(x=>x!==id):[...(f.group_ids||[]),id]}));
-
   return <div className="min-h-screen bg-background pb-24" style={{paddingTop:'env(safe-area-inset-top)'}}>
     <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background/95 p-4 backdrop-blur-lg">
       <button onClick={()=>navigate(-1)} className="glove-target rounded-full" aria-label="Back"><ChevronLeft size={26}/></button>
@@ -92,19 +92,19 @@ export default function SavedPlaces() {
       {isLoading ? <div className="rounded-2xl bg-card p-6 text-center text-sm text-muted-foreground">Loading…</div> :
        places.length===0 ? <div className="rounded-2xl border border-border bg-card p-8 text-center"><MapPin className="mx-auto mb-3 text-muted-foreground"/><p className="font-semibold">No Saved Places</p><p className="mt-1 text-sm text-muted-foreground">Long-press the Home map to save a place.</p></div> :
        places.map(p=>editing===p.id&&form ? <div key={p.id} className="rounded-2xl border border-primary/30 bg-card p-4 space-y-4">
-         <div className="flex items-center justify-between"><h2 className="font-bold">Edit Saved Place</h2><Button variant="ghost" size="icon" onClick={cancel}><X/></Button></div>
+         <div className="flex items-center justify-between"><h2 className="font-bold">Edit Saved Place</h2><Button variant="ghost" size="icon" onClick={cancel} aria-label="Cancel editing"><X/></Button></div>
          <Input value={form.name||''} onChange={e=>setForm({...form,name:e.target.value})}/>
-         <div><p className="mb-2 text-sm font-medium">Radius</p><div className="grid grid-cols-3 gap-2">{RADII.map(r=><Button key={r} variant={Number(form.radius_m)===r?'default':'outline'} size="sm" onClick={()=>setForm({...form,radius_m:r})}>{r+' m'}</Button>)}</div></div>
+         <div><p className="mb-2 text-sm font-medium">Radius</p><SelectSheet label="Alert radius" value={Number(form.radius_m)} onChange={v=>setForm({...form,radius_m:v})} options={RADII.map(r=>({value:r,label:`${r} m`}))} /></div>
          <div className="flex items-center justify-between"><span className="text-sm">Entry notification</span><Switch checked={!!form.notify_enter} onCheckedChange={v=>setForm({...form,notify_enter:v})}/></div>
          <div className="flex items-center justify-between"><span className="text-sm">Exit notification</span><Switch checked={!!form.notify_exit} onCheckedChange={v=>setForm({...form,notify_exit:v})}/></div>
-         <div><p className="mb-2 text-sm font-medium">Groups</p>{groups.length?groups.map(g=><label key={g.id} className="flex items-center gap-2 py-1 text-sm"><input type="checkbox" checked={(form.group_ids||[]).includes(g.id)} onChange={()=>toggleGroup(g.id)}/>{g.name}</label>):<p className="text-xs text-muted-foreground">No active groups.</p>}</div>
+         <div><p className="mb-2 text-sm font-medium">Groups</p><CheckboxGroupSheet label="Notify groups" options={groups.map(g=>({value:g.id,label:g.name}))} value={form.group_ids||[]} onChange={(ids)=>setForm({...form,group_ids:ids})} emptyText="No active groups." /></div>
          <div className="flex items-center justify-between"><span className="text-sm">Geofence active</span><Switch checked={form.active!==false} onCheckedChange={v=>setForm({...form,active:v})}/></div>
          <GeofencePreview name={form.name||''} radius={Number(form.radius_m)||50} enter={!!form.notify_enter} exit={!!form.notify_exit} active={form.active!==false} groupNames={groups.filter(g=>(form.group_ids||[]).includes(g.id)).map(g=>g.name)} />
          <Button className="w-full" onClick={save} disabled={busy}><Save size={16} className="mr-2"/>Save Changes</Button>
        </div> :
        <div key={p.id} className={`rounded-2xl border bg-card p-4 ${p.active===false?'opacity-60':''}`}>
          <div className="flex items-start gap-3"><div className="rounded-xl bg-primary/10 p-2"><MapPin className="text-primary"/></div><div className="min-w-0 flex-1"><p className="font-semibold truncate">{p.name}</p><p className="text-xs text-muted-foreground">{p.radius_m} m radius · {p.active===false?'Disabled':'Active'}</p><div className="mt-2 flex flex-wrap gap-2 text-[11px]">{p.notify_enter&&<span className="rounded-full bg-secondary px-2 py-1"><Bell size={11} className="mr-1 inline"/>Entry</span>}{p.notify_exit&&<span className="rounded-full bg-secondary px-2 py-1"><BellOff size={11} className="mr-1 inline"/>Exit</span>}{(p.group_ids||[]).length>0&&<span className="rounded-full bg-secondary px-2 py-1"><Users size={11} className="mr-1 inline"/>{p.group_ids.length} group{p.group_ids.length===1?'':'s'}</span>}</div></div></div>
-         <div className="mt-3 flex gap-2"><Button variant="outline" className="flex-1" onClick={()=>startEdit(p)}><Pencil size={15} className="mr-2"/>Edit</Button><Button variant="outline" size="icon" onClick={()=>toggleActive(p)} disabled={busy} title={p.active===false?'Enable':'Disable'}><Power size={16}/></Button><Button variant="outline" size="icon" className="text-destructive" onClick={()=>remove(p)} disabled={busy}><Trash2 size={16}/></Button></div>
+         <div className="mt-3 flex gap-2"><Button variant="outline" className="flex-1" onClick={()=>startEdit(p)}><Pencil size={15} className="mr-2"/>Edit</Button><Button variant="outline" size="icon" onClick={()=>toggleActive(p)} disabled={busy} title={p.active===false?'Enable':'Disable'} aria-label={p.active===false?`Enable ${p.name}`:`Disable ${p.name}`}><Power size={16}/></Button><Button variant="outline" size="icon" className="text-destructive" onClick={()=>remove(p)} disabled={busy} aria-label={`Delete ${p.name}`}><Trash2 size={16}/></Button></div>
        </div>)}
     </div>
   </div>;

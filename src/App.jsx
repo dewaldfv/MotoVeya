@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "@/components/ui/sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes, Navigate, useNavigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
@@ -12,6 +12,16 @@ import { TabHistoryProvider } from '@/lib/TabHistoryContext';
 import SplashScreen from '@/components/SplashScreen';
 // Add page imports here
 import AppLayout from '@/components/AppLayout';
+import RouteFallback from '@/components/RouteFallback';
+
+// Heavy screens are loaded on demand so the initial bundle stays small.
+const CrowdClips = lazy(() => import('@/pages/CrowdClips'));
+const GoPremium = lazy(() => import('@/pages/GoPremium'));
+const Admin = lazy(() => import('@/pages/Admin'));
+const RidePlanner = lazy(() => import('@/pages/RidePlanner'));
+const FuelTracker = lazy(() => import('@/pages/FuelTracker'));
+const Achievements = lazy(() => import('@/pages/Achievements'));
+const ActiveGroupRide = lazy(() => import('@/pages/ActiveGroupRide'));
 import Home from '@/pages/Home';
 import Rides from '@/pages/Rides';
 import RideHistory from '@/pages/RideHistory';
@@ -20,17 +30,12 @@ import Events from '@/pages/Events';
 import EventDetail from '@/pages/EventDetail';
 import Services from '@/pages/Services';
 import Community from '@/pages/Community';
-import CrowdClips from '@/pages/CrowdClips';
 import Profile from '@/pages/Profile';
-import Admin from '@/pages/Admin';
-import GoPremium from '@/pages/GoPremium';
 import Settings from '@/pages/Settings';
 import PrivacySettings from '@/pages/PrivacySettings';
 import LocationSharing from '@/pages/LocationSharing';
 import Legal from '@/pages/Legal';
-import FuelTracker from '@/pages/FuelTracker';
 import RiderProfile from '@/pages/RiderProfile';
-import ActiveGroupRide from '@/pages/ActiveGroupRide';
 import { useTheme } from '@/hooks/useTheme';
 import Onboarding from '@/pages/Onboarding';
 import Login from '@/pages/Login';
@@ -45,13 +50,13 @@ import Contact from '@/pages/Contact';
 import SafetyGuidelines from '@/pages/SafetyGuidelines';
 import SupportCenter from '@/pages/SupportCenter';
 import Unsubscribe from '@/pages/Unsubscribe';
-import RidePlanner from '@/pages/RidePlanner';
+
 import SavedRoutes from '@/pages/SavedRoutes';
 import SavedPlaces from '@/pages/SavedPlaces';
 import BikeGarage from '@/pages/BikeGarage';
 import ServiceHistory from '@/pages/ServiceHistory';
 import SafetyDashboard from '@/pages/SafetyDashboard';
-import Achievements from '@/pages/Achievements';
+
 import ServiceProviderDashboard from '@/pages/ServiceProviderDashboard';
 import FriendRequest from '@/pages/FriendRequest';
 import BackgroundTracking from '@/pages/BackgroundTracking';
@@ -122,6 +127,7 @@ const AuthenticatedApp = () => {
 
   // Render the main app
   return (
+    <Suspense fallback={<RouteFallback />}>
     <Routes>
       {/* Auth routes */}
       <Route path="/login" element={<Login />} />
@@ -178,6 +184,7 @@ const AuthenticatedApp = () => {
       <Route path="/onboarding" element={<Onboarding />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
+    </Suspense>
   );
 };
 

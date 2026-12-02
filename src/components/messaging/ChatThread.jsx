@@ -99,7 +99,7 @@ export default function ChatThread({ user, conversation, onBack }) {
   return (
     <div className="flex h-[calc(100vh-13rem)] flex-col">
       <div className="flex items-center gap-2 border-b border-border pb-3">
-        <Button variant="ghost" size="icon" onClick={onBack} className="shrink-0">
+        <Button variant="ghost" size="icon" onClick={onBack} aria-label="Back to conversations" className="shrink-0">
           <ArrowLeft size={20} />
         </Button>
         <div className="flex min-w-0 items-center gap-2">
@@ -145,7 +145,7 @@ export default function ChatThread({ user, conversation, onBack }) {
           placeholder="Type a message..."
           className="flex-1"
         />
-        <Button size="icon" onClick={handleSend} disabled={!text.trim() || (isGroup && !convId)} className="h-11 w-11 shrink-0">
+        <Button size="icon" onClick={handleSend} disabled={!text.trim() || (isGroup && !convId)} aria-label="Send message" className="h-11 w-11 shrink-0">
           <Send size={18} />
         </Button>
       </div>

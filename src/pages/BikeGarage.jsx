@@ -176,9 +176,9 @@ export default function BikeGarage() {
                       <p className="text-sm text-muted-foreground">{bike.year || '—'} · {bike.engine_size_cc || '?'}cc</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
-                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setDetailBike(bike)}><Info size={16} /></Button>
-                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => openEdit(bike)}><Pencil size={16} /></Button>
-                      <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(bike)}><Trash2 size={16} /></Button>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => setDetailBike(bike)} aria-label={`View ${bike.make} ${bike.model}`}><Info size={16} /></Button>
+                      <Button variant="ghost" size="icon" className="h-9 w-9" onClick={() => openEdit(bike)} aria-label={`Edit ${bike.make} ${bike.model}`}><Pencil size={16} /></Button>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-destructive" onClick={() => handleDelete(bike)} aria-label={`Delete ${bike.make} ${bike.model}`}><Trash2 size={16} /></Button>
                     </div>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2 text-xs">

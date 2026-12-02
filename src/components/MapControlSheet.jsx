@@ -27,6 +27,8 @@ export default function MapControlSheet({ open, onClose, activeCat, onSelectCate
                 <button
                   key={cat.key}
                   onClick={() => { onSelectCategory(cat.key); onClose(); }}
+                  aria-label={`Filter: ${cat.label}`}
+                  aria-pressed={isActive}
                   className={`flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl p-3 transition-colors active:scale-95 ${
                     isActive ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
                   }`}
@@ -47,6 +49,8 @@ export default function MapControlSheet({ open, onClose, activeCat, onSelectCate
                 <button
                   key={l.key}
                   onClick={() => onSelectLayer(l.key)}
+                  aria-label={`Map layer: ${l.label}`}
+                  aria-pressed={isActive}
                   className="flex shrink-0 flex-col items-center gap-1.5"
                 >
                   <div
@@ -77,6 +81,8 @@ export default function MapControlSheet({ open, onClose, activeCat, onSelectCate
                     <button
                       key={o.key}
                       onClick={() => onToggleOverlay?.(o.key)}
+                      aria-label={`Toggle layer: ${o.label}`}
+                      aria-pressed={isActive}
                       className={`flex items-center gap-2 rounded-xl p-3 text-left text-sm font-medium transition-colors ${isActive ? 'bg-primary/10 text-primary' : 'bg-secondary text-secondary-foreground'}`}
                     >
                       <span className="text-lg">{o.emoji}</span>

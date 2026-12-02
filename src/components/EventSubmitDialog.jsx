@@ -9,6 +9,7 @@ import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle } from 
 import { ChevronDown, Check, ImagePlus, X, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import LocationPickerMap from '@/components/LocationPickerMap';
+import DateTimePickerSheet from '@/components/DateTimePickerSheet';
 import { EVENT_CATEGORIES, getEventMarkerUrl, getEventPosterMarkerUrl } from '@/lib/eventMarkers';
 
 // Event poster automation: upload poster -> create EventSubmission -> backend AI extraction/review.
@@ -224,7 +225,7 @@ export default function EventSubmitDialog({ open, onOpenChange, onSubmitted, edi
           <div><Label>Event Title *</Label><Input value={form.title} onChange={(e) => set('title', e.target.value)} placeholder="Sunday Breakfast Run" className="min-h-[48px]" /></div>
           <div><Label>Description</Label><Textarea value={form.description} onChange={(e) => set('description', e.target.value)} placeholder="Tell riders about your event" rows={3} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div><Label>{form.category === 'rally' ? 'From Date & Time *' : 'Date & Time *'}</Label><Input type="datetime-local" value={form.event_date} onChange={(e) => set('event_date', e.target.value)} className="min-h-[48px]" /></div>
+            <div className="col-span-2"><Label>{form.category === 'rally' ? 'From Date & Time *' : 'Date & Time *'}</Label><DateTimePickerSheet inline withTime value={form.event_date} onChange={(v) => set('event_date', v)} label={form.category === 'rally' ? 'Event start' : 'Event date & time'} /></div>
             <div>
               <Label>Category</Label>
               <Drawer open={categoryDrawerOpen} onOpenChange={setCategoryDrawerOpen}>
@@ -253,7 +254,7 @@ export default function EventSubmitDialog({ open, onOpenChange, onSubmitted, edi
             </div>
           </div>
           {form.category === 'rally' && (
-            <div><Label>To Date & Time * (rally weekend end)</Label><Input type="datetime-local" value={form.end_date} onChange={(e) => set('end_date', e.target.value)} className="min-h-[48px]" /></div>
+            <div><Label>To Date & Time * (rally weekend end)</Label><DateTimePickerSheet inline withTime value={form.end_date} onChange={(v) => set('end_date', v)} label="Event end" /></div>
           )}
           <div><Label>Venue Name *</Label><Input value={form.venue_name} onChange={(e) => set('venue_name', e.target.value)} placeholder="Kyalami Circuit" className="min-h-[48px]" /></div>
           <div>

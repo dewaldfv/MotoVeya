@@ -6,20 +6,66 @@ const APP_NAME = 'MotoVeya';
 const NOTIFICATION_ICON = '/icon-192.png';
 const NOTIFICATION_BADGE = '/icon-badge-96.png';
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// Lightweight app-shell cache. Hashed build assets are served cache-first so the
+// shell opens instantly and works offline; navigations stay network-first so a
+// new deploy is picked up immediately. API and backend calls are never cached.
+const SHELL_CACHE = 'motoveya-shell-v1';
+const SHELL_ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-badge-96.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key !== SHELL_CACHE).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-// Pass-through fetch handler. Browsers only offer to install the app when a
-// service worker handles fetch events. Nothing is cached here, so requests
-// behave exactly as they did before.
+const isShellAsset = (request) => ['script', 'style', 'image', 'font'].includes(request.destination);
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(fetch(event.request));
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  // Cross-origin requests (maps, media, CDNs) and app API calls pass straight through.
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/functions/') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/entities/')) return;
+
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(request);
+        const cache = await caches.open(SHELL_CACHE);
+        cache.put('/index.html', fresh.clone());
+        return fresh;
+      } catch (e) {
+        return (await caches.match('/index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  if (isShellAsset(request)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      const fresh = await fetch(request);
+      if (fresh && fresh.ok) {
+        const cache = await caches.open(SHELL_CACHE);
+        cache.put(request, fresh.clone());
+      }
+      return fresh;
+    })());
+  }
 });
 
 self.addEventListener('push', (event) => {

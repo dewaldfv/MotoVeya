@@ -50,12 +50,12 @@ export default function RideHud({
       <div className="flex min-w-[88px] flex-col items-center justify-center rounded-xl bg-muted/40 px-3 py-1.5">
         <div className="flex items-center gap-1">
           <Gauge size={12} className={overLimit ? 'text-destructive' : 'text-primary'} />
-          <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">Speed</span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Speed</span>
         </div>
         <span className={`text-2xl font-black leading-none ${overLimit ? 'text-destructive' : 'text-foreground'}`}>
           {Math.round(speed)}
         </span>
-        <span className="text-[8px] font-semibold text-muted-foreground">
+        <span className="text-[11px] font-semibold text-muted-foreground">
           km/h{speedLimit != null ? ` / ${speedLimit}` : ''}
         </span>
       </div>
@@ -64,10 +64,10 @@ export default function RideHud({
       <div className="flex min-w-[72px] flex-col items-center justify-center rounded-xl bg-muted/40 px-3 py-1.5">
         <div className="flex items-center gap-1">
           <Compass size={12} className="text-primary" />
-          <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">Heading</span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Heading</span>
         </div>
         <span className="text-2xl font-black leading-none text-foreground">{headingToCompass(heading)}</span>
-        <span className="text-[8px] font-semibold text-muted-foreground">
+        <span className="text-[11px] font-semibold text-muted-foreground">
           {heading != null && !isNaN(heading) ? `${Math.round(((heading % 360) + 360) % 360)}°` : '—'}
         </span>
       </div>
@@ -76,7 +76,7 @@ export default function RideHud({
       <div className="flex min-w-[110px] max-w-[160px] flex-col justify-center rounded-xl bg-muted/40 px-3 py-1.5">
         <div className="flex items-center gap-1">
           <Road size={12} className="text-primary" />
-          <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">Road</span>
+          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Road</span>
         </div>
         <span className="truncate text-sm font-bold leading-tight text-foreground">
           {recalculating ? 'Recalculating…' : (roadName || '—')}
@@ -89,12 +89,12 @@ export default function RideHud({
         <div className={`flex min-w-[72px] flex-col items-center justify-center rounded-xl px-3 py-1.5 ${lowFuel ? 'bg-destructive/15' : 'bg-muted/40'}`}>
           <div className="flex items-center gap-1">
             <Fuel size={12} className={lowFuel ? 'text-destructive' : 'text-primary'} />
-            <span className="text-[9px] font-bold uppercase tracking-wide text-muted-foreground">Range</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Range</span>
           </div>
           <span className={`text-2xl font-black leading-none ${lowFuel ? 'text-destructive' : 'text-foreground'}`}>
             {fuelRange}
           </span>
-          <span className="text-[8px] font-semibold text-muted-foreground">km</span>
+          <span className="text-[11px] font-semibold text-muted-foreground">km</span>
         </div>
       )}
 
@@ -102,17 +102,17 @@ export default function RideHud({
       {(gpsWeak || overLimit || recalculating) && (
         <div className="flex flex-col items-center justify-center gap-1">
           {recalculating && (
-            <span className="flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary">
+            <span className="flex items-center gap-1 rounded-full bg-primary/20 px-2 py-0.5 text-[11px] font-bold text-primary">
               <Loader2 size={9} className="animate-spin" /> Recalc
             </span>
           )}
           {gpsWeak && (
-            <span className="flex items-center gap-1 rounded-full bg-amber-500/90 px-2 py-0.5 text-[9px] font-bold text-white">
+            <span className="flex items-center gap-1 rounded-full bg-amber-500/90 px-2 py-0.5 text-[11px] font-bold text-white">
               GPS Weak
             </span>
           )}
           {overLimit && (
-            <span className="flex items-center gap-1 rounded-full bg-destructive px-2 py-0.5 text-[9px] font-bold text-white">
+            <span className="flex items-center gap-1 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-bold text-white">
               <AlertTriangle size={9} /> Over
             </span>
           )}

@@ -115,7 +115,7 @@ export default function ConversationList({ user, onSelect }) {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" onClick={() => setShowNew(false)}>
+          <Button variant="ghost" size="icon" onClick={() => setShowNew(false)} aria-label="Close">
             <ArrowLeft size={20} />
           </Button>
           <h3 className="font-bold">New Message</h3>

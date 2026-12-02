@@ -83,7 +83,7 @@ export default function EventDetail() {
           <img src={event.photo_urls[0]} alt={event.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
           <div className="absolute left-4 z-10" style={{ top: 'calc(1rem + env(safe-area-inset-top))' }}>
-            <button onClick={() => navigate('/events')} className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
+            <button onClick={() => navigate('/events')} aria-label="Back to events" className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
               <ChevronLeft size={24} />
             </button>
           </div>

@@ -71,7 +71,7 @@ export default function ImmersiveRideHud({
             <span className={`text-lg font-black tabular-nums leading-none ${overLimit ? 'text-red-400' : 'text-white'}`}>
               {Math.round(Math.max(0, Number(speed) || 0))}
             </span>
-            <span className="text-[8px] font-bold text-white/60">km/h</span>
+            <span className="text-[11px] font-bold text-white/60">km/h</span>
           </div>
           <div className="motoveya-nav-eta">
             <span>{etaStr}</span>

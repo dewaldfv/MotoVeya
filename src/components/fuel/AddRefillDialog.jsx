@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import DateTimePickerSheet from '@/components/DateTimePickerSheet';
 import { toast } from 'sonner';
 
 export default function AddRefillDialog({ open, onClose, bike, onSaved, editRefill = null }) {
@@ -150,12 +152,19 @@ export default function AddRefillDialog({ open, onClose, bike, onSaved, editRefi
           <div><Label>Odometer Reading (km)</Label><Input type="number" value={form.odometer_km} onChange={(e) => updateField('odometer_km', e.target.value)} placeholder="15420" /><p className="mt-1 text-xs text-muted-foreground">Enter your bike's total odometer. Used to calculate actual consumption between full refills.</p></div>
           <div className="grid grid-cols-2 gap-3">
             <div><Label>Price/L (R)</Label><Input type="number" step="0.01" value={form.fuel_price_per_litre} onChange={(e) => updateField('fuel_price_per_litre', e.target.value)} placeholder="23.50" /></div>
-            <div><Label>Date</Label><Input type="date" value={form.refill_date} onChange={(e) => updateField('refill_date', e.target.value)} /></div>
+            <div className="col-span-2"><Label>Date</Label><DateTimePickerSheet inline value={form.refill_date} onChange={(v) => updateField('refill_date', v)} label="Refill date" ariaLabel="Refill date" /></div>
           </div>
           <div><Label>Total Cost (R)</Label><Input type="number" step="0.01" value={form.total_cost} onChange={(e) => updateField('total_cost', e.target.value)} placeholder={calculatedTotal ? calculatedTotal.toFixed(2) : '293.75'} /></div>
           {displayedTotal > 0 && <div className="rounded-xl bg-primary/10 p-3 text-center"><span className="text-sm text-muted-foreground">Total Cost: </span><span className="font-bold text-primary">R{displayedTotal.toFixed(2)}</span></div>}
           <div><Label>Location (optional)</Label><Input value={form.location_name} onChange={(e) => updateField('location_name', e.target.value)} placeholder="Engen N1" /></div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.is_full_tank} onChange={(e) => updateField('is_full_tank', e.target.checked)} />Full tank (recommended for accurate tracking)</label>
+          <label className="flex min-h-[48px] items-center gap-3 text-sm">
+            <Checkbox
+              checked={form.is_full_tank}
+              onCheckedChange={(checked) => updateField('is_full_tank', checked === true)}
+              aria-label="Full tank (recommended for accurate tracking)"
+            />
+            Full tank (recommended for accurate tracking)
+          </label>
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>
