@@ -52,19 +52,25 @@ export default function EventDetail() {
 
   const toggleFavorite = async () => {
     if (toggling) return;
+    const wasFavorite = isFavorite;
+    const previousFavId = favId;
     setToggling(true);
+    // Optimistic: flip the heart immediately, roll back if the write fails.
+    setIsFavorite(!wasFavorite);
+    setFavId(wasFavorite ? null : `temp-${Date.now()}`);
     try {
-      if (isFavorite && favId) {
-        await base44.entities.EventFavorite.delete(favId);
-        setIsFavorite(false); setFavId(null);
+      if (wasFavorite && previousFavId) {
+        await base44.entities.EventFavorite.delete(previousFavId);
         toast.success('Removed from favourites');
       } else {
         const rec = await base44.entities.EventFavorite.create({ event_id: id, event_title: event?.title });
-        setIsFavorite(true); setFavId(rec.id);
+        setFavId(rec.id);
         toast.success('Event saved to favourites');
       }
       queryClient.invalidateQueries({ queryKey: ['event-favorites'] });
     } catch (e) {
+      setIsFavorite(wasFavorite);
+      setFavId(previousFavId);
       toast.error('Could not update favourite');
     } finally {
       setToggling(false);
@@ -72,7 +78,7 @@ export default function EventDetail() {
   };
 
   if (loading) return <div className="flex h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-secondary border-t-primary" /></div>;
-  if (!event) return <div className="flex h-screen flex-col items-center justify-center gap-4"><p className="text-muted-foreground">Event not found</p><button onClick={() => navigate('/events')} className="text-primary">Back to events</button></div>;
+  if (!event) return <div className="flex h-screen flex-col items-center justify-center gap-4"><p className="text-muted-foreground">Event not found</p><button onClick={() => navigate(-1)} className="text-primary">Back</button></div>;
 
   const date = formatEventDateRange(event, 'full');
 
@@ -83,14 +89,14 @@ export default function EventDetail() {
           <img src={event.photo_urls[0]} alt={event.title} className="h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
           <div className="absolute left-4 z-10" style={{ top: 'calc(1rem + env(safe-area-inset-top))' }}>
-            <button onClick={() => navigate('/events')} aria-label="Back to events" className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
+            <button onClick={() => navigate(-1)} aria-label="Back" className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
               <ChevronLeft size={24} />
             </button>
           </div>
         </div>
       ) : (
         <div className="p-4" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
-          <button onClick={() => navigate('/events')} className="glove-target flex items-center gap-2 text-muted-foreground">
+          <button onClick={() => navigate(-1)} className="glove-target flex items-center gap-2 text-muted-foreground">
             <ChevronLeft size={24} /> Back
           </button>
         </div>

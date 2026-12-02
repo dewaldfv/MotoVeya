@@ -68,7 +68,7 @@ export default function RideHistory() {
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="sticky top-0 z-20 flex items-center gap-3 bg-background/90 px-4 backdrop-blur" style={{ paddingTop: 'calc(1rem + env(safe-area-inset-top))' }}>
-        <button onClick={() => navigate('/rides')} className="glove-target flex items-center justify-center rounded-full bg-card">
+        <button onClick={() => navigate(-1)} className="glove-target flex items-center justify-center rounded-full bg-card">
           <ChevronLeft size={24} />
         </button>
         <h1 className="text-xl font-bold">Ride History</h1>

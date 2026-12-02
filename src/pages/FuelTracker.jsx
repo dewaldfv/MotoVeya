@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, Plus, Fuel, CloudOff, Loader2, Bike as BikeIcon } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import FuelStatsCard from '@/components/fuel/FuelStatsCard';
@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 
 export default function FuelTracker() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -154,14 +155,55 @@ export default function FuelTracker() {
     };
   }, [syncOfflineQueue]);
 
+  const refillsKey = ['fuel-refills', selectedBikeId];
+
+  // Optimistic save: the refill appears in (or updates) the list immediately and
+  // is rolled back if the write fails.
+  const saveRefillMutation = useMutation({
+    mutationFn: ({ editId, data }) => (editId
+      ? base44.entities.FuelRefill.update(editId, data)
+      : base44.entities.FuelRefill.create(data)),
+    onMutate: async ({ editId, data }) => {
+      await queryClient.cancelQueries({ queryKey: refillsKey });
+      const previous = queryClient.getQueryData(refillsKey);
+      queryClient.setQueryData(refillsKey, (old = []) => (editId
+        ? old.map((r) => (r.id === editId ? { ...r, ...data } : r))
+        : [{ ...data, id: `temp-${Date.now()}` }, ...old]));
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(refillsKey, ctx.previous);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['fuel-refills'] });
+      queryClient.invalidateQueries({ queryKey: ['fuel-profile'] });
+    },
+  });
+
+  // Optimistic delete: the row disappears immediately and comes back on failure.
+  const deleteRefillMutation = useMutation({
+    mutationFn: (id) => base44.entities.FuelRefill.delete(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: refillsKey });
+      const previous = queryClient.getQueryData(refillsKey);
+      queryClient.setQueryData(refillsKey, (old = []) => old.filter((r) => r.id !== id));
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(refillsKey, ctx.previous);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['fuel-refills'] });
+      queryClient.invalidateQueries({ queryKey: ['fuel-profile'] });
+    },
+  });
+
   const handleDeleteRefill = async () => {
     if (!deletingRefill) return;
     setDeleteBusy(true);
     try {
-      await base44.entities.FuelRefill.delete(deletingRefill.id);
+      await deleteRefillMutation.mutateAsync(deletingRefill.id);
       try { await base44.functions.invoke('recalculate-fuel-profile', { bike_id: selectedBikeId }); } catch (e) { console.error('Profile recalc failed:', e); }
-      await queryClient.invalidateQueries({ queryKey: ['fuel-refills', selectedBikeId] });
-      await queryClient.invalidateQueries({ queryKey: ['fuel-profile', selectedBikeId] });
       toast.success('Fuel refill deleted');
       setDeletingRefill(null);
     } catch (e) {
@@ -184,7 +226,7 @@ export default function FuelTracker() {
   return (
     <div className="min-h-screen bg-background pb-24" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <div className="sticky top-0 z-20 flex items-center gap-3 bg-background/95 px-4 py-3 backdrop-blur-lg" style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top))' }}>
-        <button onClick={() => window.history.back()} className="glove-target flex h-10 w-10 items-center justify-center rounded-full bg-card">
+        <button onClick={() => navigate(-1)} className="glove-target flex h-10 w-10 items-center justify-center rounded-full bg-card" aria-label="Back">
           <ChevronLeft size={22} />
         </button>
         <h1 className="text-xl font-bold">Fuel Tracker</h1>
@@ -276,6 +318,7 @@ export default function FuelTracker() {
         editRefill={editingRefill}
         onClose={() => { setAddOpen(false); setEditingRefill(null); }}
         bike={selectedBike}
+        onSave={(refillData, editId) => saveRefillMutation.mutateAsync({ editId, data: refillData })}
         onSaved={() => {
           queryClient.invalidateQueries({ queryKey: ['fuel-refills', selectedBikeId] });
           queryClient.invalidateQueries({ queryKey: ['fuel-profile', selectedBikeId] });

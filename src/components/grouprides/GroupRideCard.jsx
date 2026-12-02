@@ -22,7 +22,7 @@ export default function GroupRideCard({ ride, participantCount = 0, userPos, ind
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <h3 className="truncate font-bold">{ride.title}</h3>
-            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${status.color}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${status.color}`}>
               <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} /> {status.label}
             </span>
           </div>

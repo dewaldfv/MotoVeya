@@ -22,7 +22,7 @@ export default function RideDetail() {
   }, [id]);
 
   if (loading) return <div className="flex h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-4 border-secondary border-t-primary" /></div>;
-  if (!ride) return <div className="flex h-screen flex-col items-center justify-center gap-4"><p className="text-muted-foreground">Ride not found</p><button onClick={() => navigate('/rides')} className="text-primary">Back to rides</button></div>;
+  if (!ride) return <div className="flex h-screen flex-col items-center justify-center gap-4"><p className="text-muted-foreground">Ride not found</p><button onClick={() => navigate(-1)} className="text-primary">Back</button></div>;
 
   const route = ride.route_polyline ? (() => { try { return JSON.parse(ride.route_polyline); } catch { return null; } })() : null;
   const startDate = new Date(ride.ride_date || ride.created_date);
@@ -93,7 +93,7 @@ export default function RideDetail() {
       <div className="relative h-64 w-full">
         <MapView center={center} zoom={13} route={route} className="absolute inset-0 h-full w-full" />
         <div className="absolute left-4 z-10" style={{ top: 'calc(1rem + env(safe-area-inset-top))' }}>
-          <button onClick={() => navigate('/rides')} className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
+          <button onClick={() => navigate(-1)} className="glove-target flex items-center justify-center rounded-full bg-card/95 backdrop-blur-lg">
             <ChevronLeft size={24} />
           </button>
         </div>

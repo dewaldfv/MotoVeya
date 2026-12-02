@@ -17,9 +17,9 @@ export default function RiderStatusCard({ p, isSelf, onAction }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold">{p.user_name}{isSelf && ' (You)'}</p>
-          <p className="truncate text-[11px] text-muted-foreground">{p.bike_make} {p.bike_model || ''}</p>
+          <p className="truncate text-xs text-muted-foreground">{p.bike_make} {p.bike_model || ''}</p>
         </div>
-        <span className={`flex items-center gap-1 text-[10px] font-medium ${rs.color}`}>
+        <span className={`flex items-center gap-1 text-xs font-medium ${rs.color}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${rs.dot}`} /> {rs.label}
         </span>
       </div>
@@ -27,25 +27,25 @@ export default function RiderStatusCard({ p, isSelf, onAction }) {
       <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
         <div className="rounded-lg bg-secondary/50 py-1">
           <p className="text-xs font-bold">{Math.round(p.speed_kmh || 0)}</p>
-          <p className="text-[9px] text-muted-foreground">km/h</p>
+          <p className="text-xs text-muted-foreground">km/h</p>
         </div>
         <div className="rounded-lg bg-secondary/50 py-1">
           <p className="text-xs font-bold">{p.distance_from_leader_km != null ? p.distance_from_leader_km : '—'}</p>
-          <p className="text-[9px] text-muted-foreground">km to lead</p>
+          <p className="text-xs text-muted-foreground">km to lead</p>
         </div>
         <div className="rounded-lg bg-secondary/50 py-1">
           <p className="text-xs font-bold">{p.distance_km != null ? Math.round(p.distance_km) : 0}</p>
-          <p className="text-[9px] text-muted-foreground">ridden</p>
+          <p className="text-xs text-muted-foreground">ridden</p>
         </div>
       </div>
 
-      <div className="mt-2 flex items-center justify-between text-[10px]">
+      <div className="mt-2 flex items-center justify-between text-xs">
         <span className={`flex items-center gap-1 ${batteryColor}`}><Battery size={12} /> {p.battery_level != null ? `${p.battery_level}%` : '—'}</span>
         <span className={`flex items-center gap-1 ${gpsColor}`}><Satellite size={12} /> {p.gps_status || 'good'}</span>
       </div>
 
       {onAction && (
-        <button onClick={onAction} className="mt-2 w-full rounded-lg bg-secondary py-1.5 text-[11px] font-medium">Manage</button>
+        <button onClick={onAction} className="mt-2 w-full rounded-lg bg-secondary py-1.5 text-xs font-medium">Manage</button>
       )}
     </div>
   );

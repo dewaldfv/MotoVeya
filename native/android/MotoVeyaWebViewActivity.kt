@@ -1,19 +1,20 @@
 package com.motoveya.app.nativebridge
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 
 /**
  * Reference Activity for the MotoVeya native Android wrapper.
  *
  * Replace the existing wrapper Activity's WebView setup with this pattern.
  */
-class MotoVeyaWebViewActivity : Activity() {
+class MotoVeyaWebViewActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
     private lateinit var permissionClient: MotoVeyaWebChromeClient
@@ -46,6 +47,21 @@ class MotoVeyaWebViewActivity : Activity() {
 
         // Use the deployed MotoVeya URL in the production wrapper.
         webView.loadUrl("https://motoveya.base44.app")
+
+        // Handle the hardware/gesture Back button: step through the WebView's
+        // history before closing the activity. Without this the back press would
+        // immediately exit the app even though the SPA can go back. Registered on
+        // the dispatcher because onBackPressed() is deprecated on Android 13+.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (::webView.isInitialized && webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     /**
@@ -71,21 +87,6 @@ class MotoVeyaWebViewActivity : Activity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         permissionClient.onRequestPermissionsResult(requestCode, grantResults)
         nativeBridge.onRequestPermissionsResult(requestCode, grantResults)
-    }
-
-    /**
-     * Handle the hardware Back button: step through the WebView's history
-     * before falling back to closing the activity. Without this the back
-     * press would immediately exit the app even though the SPA can go back.
-     */
-    @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
-            @Suppress("DEPRECATION")
-            super.onBackPressed()
-        }
     }
 
     override fun onDestroy() {

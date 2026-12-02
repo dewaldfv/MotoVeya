@@ -77,13 +77,36 @@ export default function ServiceHistory() {
     enabled: !!user?.id,
   });
 
+  const recordsKey = ['service-records', user?.id];
+
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.ServiceRecord.create(data),
+    onMutate: async (data) => {
+      await queryClient.cancelQueries({ queryKey: ['service-records'] });
+      const previous = queryClient.getQueryData(recordsKey);
+      queryClient.setQueryData(recordsKey, (old = []) => [
+        { ...data, id: `temp-${Date.now()}` },
+        ...old,
+      ]);
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(recordsKey, ctx.previous);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['service-records'] }),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.ServiceRecord.delete(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['service-records'] });
+      const previous = queryClient.getQueryData(recordsKey);
+      queryClient.setQueryData(recordsKey, (old = []) => old.filter((r) => r.id !== id));
+      return { previous };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(recordsKey, ctx.previous);
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['service-records'] }),
   });
 

@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import DateTimePickerSheet from '@/components/DateTimePickerSheet';
 import { toast } from 'sonner';
 
-export default function AddRefillDialog({ open, onClose, bike, onSaved, editRefill = null }) {
+export default function AddRefillDialog({ open, onClose, bike, onSaved, onSave, editRefill = null }) {
   const [saving, setSaving] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanConfidence, setScanConfidence] = useState(null);
@@ -98,7 +98,8 @@ export default function AddRefillDialog({ open, onClose, bike, onSaved, editRefi
     };
 
     try {
-      if (editRefill) await base44.entities.FuelRefill.update(editRefill.id, refillData);
+      if (onSave) await onSave(refillData, editRefill?.id || null);
+      else if (editRefill) await base44.entities.FuelRefill.update(editRefill.id, refillData);
       else await base44.entities.FuelRefill.create(refillData);
 
       const recalcResult = await base44.functions.invoke('recalculate-fuel-profile', { bike_id: bike.id });

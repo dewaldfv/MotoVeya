@@ -17,7 +17,7 @@ function StatCard({ icon: Icon, value, suffix, label, delay }) {
     >
       <Icon size={18} className="mx-auto mb-1 text-primary" />
       <div className="text-lg font-black leading-tight">{display}{suffix}</div>
-      <div className="text-[10px] text-muted-foreground">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
     </motion.div>
   );
 }

@@ -52,7 +52,7 @@ export default function VoicePanel({
           </div>
           <div className="min-w-0 flex-1 text-left">
             <p className="truncate text-sm font-bold">{channelName || 'Voice Channel'}</p>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {isSpeaking ? 'Speaking' : 'Connected'} · {connectedCount} rider{connectedCount !== 1 ? 's' : ''}
             </p>
           </div>
@@ -80,15 +80,15 @@ export default function VoicePanel({
               <div className="flex items-center gap-2 border-t border-border p-2">
                 <button onClick={onToggleMute} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-secondary/50 py-2.5 active:scale-95">
                   {muted ? <MicOff size={20} className="text-destructive" /> : <Mic size={20} className="text-emerald-500" />}
-                  <span className="text-[11px] font-medium">{muted ? 'Unmute' : 'Mute'}</span>
+                  <span className="text-xs font-medium">{muted ? 'Unmute' : 'Mute'}</span>
                 </button>
                 <button onClick={() => setShowOutputs(!showOutputs)} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-secondary/50 py-2.5 active:scale-95">
                   <Volume2 size={20} className="text-primary" />
-                  <span className="text-[11px] font-medium">Output</span>
+                  <span className="text-xs font-medium">Output</span>
                 </button>
                 <button onClick={onLeave} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-destructive/10 py-2.5 active:scale-95">
                   <PhoneOff size={20} className="text-destructive" />
-                  <span className="text-[11px] font-medium text-destructive">Leave</span>
+                  <span className="text-xs font-medium text-destructive">Leave</span>
                 </button>
               </div>
 
@@ -107,15 +107,15 @@ export default function VoicePanel({
                 <div className="flex items-center gap-2 border-t border-border p-2">
                   <button onClick={isLocked ? onUnlock : onLock} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-secondary/50 py-2.5 active:scale-95">
                     {isLocked ? <Lock size={18} className="text-primary" /> : <Unlock size={18} className="text-muted-foreground" />}
-                    <span className="text-[11px] font-medium">{isLocked ? 'Unlock' : 'Lock'}</span>
+                    <span className="text-xs font-medium">{isLocked ? 'Unlock' : 'Lock'}</span>
                   </button>
                   <button onClick={onBroadcast} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-secondary/50 py-2.5 active:scale-95">
                     <Megaphone size={18} className="text-primary" />
-                    <span className="text-[11px] font-medium">Announce</span>
+                    <span className="text-xs font-medium">Announce</span>
                   </button>
                   <button onClick={onEnd} className="glove-target flex flex-1 flex-col items-center gap-1 rounded-xl bg-destructive/10 py-2.5 active:scale-95">
                     <Power size={18} className="text-destructive" />
-                    <span className="text-[11px] font-medium text-destructive">End</span>
+                    <span className="text-xs font-medium text-destructive">End</span>
                   </button>
                 </div>
               )}

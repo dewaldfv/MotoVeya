@@ -1,17 +1,18 @@
 package com.motoveya.app.nativebridge
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.content.pm.ActivityInfo
 import android.os.Bundle
 import android.webkit.WebView
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import android.webkit.WebViewClient
 
-class MotoVeyaWebViewActivity : Activity() {
+class MotoVeyaWebViewActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private lateinit var permissionClient: MotoVeyaWebChromeClient
     private lateinit var nativeBridge: MotoVeyaNativeBridge
@@ -47,6 +48,22 @@ class MotoVeyaWebViewActivity : Activity() {
         nativeBridge = MotoVeyaNativeBridge(this, webView, permissionClient)
         webView.addJavascriptInterface(nativeBridge, "MotoVeyaNative")
         webView.loadUrl("https://motoveya.base44.app")
+
+        // Hardware/gesture Back: step back through the WebView's history while
+        // the SPA can still go back, otherwise close the activity. Registered on
+        // the dispatcher because onBackPressed() is deprecated on Android 13+.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (::webView.isInitialized && webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    // Disable this callback so the default system behaviour
+                    // (finish the activity) takes over.
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     private fun restoreOrientation() {
